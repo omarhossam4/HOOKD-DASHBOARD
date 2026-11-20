@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* HOOKD brand: ink #0b0b0b, ink-soft #121212, paper #f4f2ed, lime #d6ff45 */
+:root {
+  color-scheme: dark;
+  --background: 0 0% 4.3%;
+  --foreground: 43 20% 94%;
+  --card: 0 0% 7.1%;
+  --muted: 0 0% 11%;
+  --muted-foreground: 0 0% 61%;
+  --primary: 71 100% 63.5%;
+  --primary-foreground: 0 0% 4.3%;
+  --destructive: 350 100% 68%;
+  --destructive-foreground: 0 0% 4.3%;
+  --success: 71 100% 63.5%;
+}
+
+* { border-color: hsl(var(--foreground) / 0.12); }
+html { scroll-behavior: smooth; }
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); cursor: pointer; }
+
+.noise-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.glow-lime { filter: drop-shadow(0 0 18px rgba(214, 255, 69, 0.55)); }
+.bg-hero-glow {
+  background:
+    radial-gradient(ellipse at top right, rgba(214, 255, 69, 0.12), transparent 55%),
+    radial-gradient(ellipse at bottom left, rgba(214, 255, 69, 0.06), transparent 50%);
+}
+
+/* Recharts on dark */
+.recharts-text, .recharts-cartesian-axis-tick-value { fill: #9b9b9b; }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: rgba(244, 242, 237, 0.15); }
+.recharts-default-tooltip {
+  background: #121212 !important;
+  border: 1px solid rgba(244, 242, 237, 0.18) !important;
+  border-radius: 12px;
+}
+.recharts-tooltip-label, .recharts-tooltip-item { color: #f4f2ed !important; }
+.recharts-legend-item-text { color: #f4f2ed !important; font-size: 12px; }
+.recharts-tooltip-cursor { fill: rgba(244, 242, 237, 0.05); }
