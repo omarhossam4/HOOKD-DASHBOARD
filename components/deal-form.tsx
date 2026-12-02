@@ -53,6 +53,7 @@ export function DealForm({ deal, onSaved }: Props) {
   const [rows, setRows] = useState<Row[]>([]);
   const [items, setItems] = useState<number | "">(deal?.itemsReceived ?? "");
   const [price, setPrice] = useState<number | "">(deal?.packagePrice ?? "");
+  const [videos, setVideos] = useState<number | "">(deal?.videos ?? "");
   const [commission, setCommission] = useState<number | "">(deal?.commissionPct ?? DEFAULT_COMMISSION_PCT);
   const [notes, setNotes] = useState(deal?.notes ?? "");
   const [submitting, setSubmitting] = useState(false);
@@ -65,7 +66,9 @@ export function DealForm({ deal, onSaved }: Props) {
         setMeta(m);
         setPkgName((cur) => {
           const name = cur || m.packages[0]?.package || "";
-          setPrice((p) => (p === "" ? (m.packages.find((x) => x.package === name)?.price ?? "") : p));
+          const first = m.packages.find((x) => x.package === name);
+          setPrice((p) => (p === "" ? (first?.price ?? "") : p));
+          setVideos((v) => (v === "" ? (first?.videos ?? "") : v));
           return name;
         });
       })
@@ -106,6 +109,7 @@ export function DealForm({ deal, onSaved }: Props) {
   if (!pkg) errors.push("Choose a package.");
   if (countError) errors.push(countError);
   if (price === "" || Number(price) < 0) errors.push("Enter the deal price.");
+  if (videos === "" || !Number.isInteger(Number(videos)) || Number(videos) < 0) errors.push("Enter the number of videos.");
   if (others.some((o) => !o.name.trim())) errors.push("Type a name for every “Other” creator.");
   const names = rows.map((r) => r.name.trim().toLowerCase()).filter(Boolean);
   if (new Set(names).size !== names.length) errors.push("The same creator is listed twice.");
@@ -130,6 +134,7 @@ export function DealForm({ deal, onSaved }: Props) {
     setDate(todayISO());
     setRows([]);
     setPrice(pkg?.price ?? "");
+    setVideos(pkg?.videos ?? "");
     setItems("");
     setCommission(DEFAULT_COMMISSION_PCT);
     setNotes("");
@@ -148,6 +153,7 @@ export function DealForm({ deal, onSaved }: Props) {
       itemsReceived: Number(items) || 0,
       commissionPct: Number(commission),
       packagePrice: Number(price),
+      videos: Number(videos),
       notes: notes.trim(),
       creators: rows.map((r) => ({ name: r.name.trim(), price: Number(r.price) || 0, delivery: Number(r.delivery) || 0 })),
     };
@@ -204,7 +210,9 @@ export function DealForm({ deal, onSaved }: Props) {
               value={pkgName}
               onChange={(e) => {
                 setPkgName(e.target.value);
-                setPrice(meta.packages.find((p) => p.package === e.target.value)?.price ?? "");
+                const next = meta.packages.find((p) => p.package === e.target.value);
+                setPrice(next?.price ?? "");
+                setVideos(next?.videos ?? "");
               }}
             >
               {meta.packages.map((p) => (
@@ -225,6 +233,7 @@ export function DealForm({ deal, onSaved }: Props) {
             )}
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label>Deal price (EGP)</Label>
             <Stepper value={price} step={100} onChange={setPrice} ariaLabel="Deal price" />
@@ -236,6 +245,19 @@ export function DealForm({ deal, onSaved }: Props) {
                 </button>
               </p>
             )}
+          </div>
+          <div>
+            <Label>Number of videos</Label>
+            <Stepper value={videos} onChange={setVideos} ariaLabel="Number of videos" />
+            {pkg && videos !== "" && Number(videos) !== pkg.videos && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Custom count · package has {pkg.videos}.{" "}
+                <button type="button" className="font-semibold text-primary hover:underline" onClick={() => setVideos(pkg.videos)}>
+                  Reset
+                </button>
+              </p>
+            )}
+          </div>
           </div>
         </Card>
 

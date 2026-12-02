@@ -89,11 +89,18 @@ export function validateDealInput(input: DealInput, pkg: Package | undefined): D
       ? pkg.price
       : requireMoney(input.packagePrice, "Deal price");
 
+  let videos = pkg.videos;
+  if (input.videos !== undefined && input.videos !== null) {
+    videos = Number(input.videos);
+    if (!Number.isInteger(videos) || videos < 0) throw new ValidationError("Number of videos must be a whole number of 0 or more.");
+  }
+
   return {
     dealDate: input.dealDate,
     brandName,
     package: pkg.package,
     packagePrice,
+    videos,
     itemsReceived: requireMoney(input.itemsReceived ?? 0, "Items received"),
     commissionPct,
     notes: String(input.notes ?? "").trim(),
@@ -126,7 +133,7 @@ export function buildDeal(
     dealDate: input.dealDate,
     brandName: input.brandName,
     package: p.package,
-    videos: p.videos,
+    videos: input.videos ?? p.videos,
     packagePrice: input.packagePrice ?? p.price,
     itemsReceived: input.itemsReceived,
     creatorsCount: creators.length,

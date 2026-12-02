@@ -20,6 +20,8 @@ export interface DealInput {
   commissionPct: number; // 18 means 18%
   /** Optional price for this deal. When omitted, the package's list price is used. */
   packagePrice?: number;
+  /** Optional video count for this deal. When omitted, the package's video count is used. */
+  videos?: number;
   notes?: string;
   creators: CreatorInput[];
 }
