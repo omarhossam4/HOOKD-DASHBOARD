@@ -84,10 +84,16 @@ export function validateDealInput(input: DealInput, pkg: Package | undefined): D
   if (!Number.isFinite(commissionPct) || commissionPct < 0 || commissionPct > 100)
     throw new ValidationError("Commission % must be between 0 and 100.");
 
+  const packagePrice =
+    input.packagePrice === undefined || input.packagePrice === null
+      ? pkg.price
+      : requireMoney(input.packagePrice, "Deal price");
+
   return {
     dealDate: input.dealDate,
     brandName,
     package: pkg.package,
+    packagePrice,
     itemsReceived: requireMoney(input.itemsReceived ?? 0, "Items received"),
     commissionPct,
     notes: String(input.notes ?? "").trim(),
@@ -103,7 +109,7 @@ export function buildDeal(
 ): Deal {
   const input = validateDealInput(rawInput, pkg);
   const p = pkg as Package;
-  const t = computeTotals({ packagePrice: p.price, creators: input.creators, commissionPct: input.commissionPct });
+  const t = computeTotals({ packagePrice: input.packagePrice ?? p.price, creators: input.creators, commissionPct: input.commissionPct });
 
   const creators: DealCreator[] = input.creators.map((c) => ({
     dealId: meta.dealId,
@@ -121,7 +127,7 @@ export function buildDeal(
     brandName: input.brandName,
     package: p.package,
     videos: p.videos,
-    packagePrice: p.price,
+    packagePrice: input.packagePrice ?? p.price,
     itemsReceived: input.itemsReceived,
     creatorsCount: creators.length,
     creatorsCost: t.creatorsCost,

@@ -18,6 +18,8 @@ export interface DealInput {
   package: string;
   itemsReceived: number;
   commissionPct: number; // 18 means 18%
+  /** Optional price for this deal. When omitted, the package's list price is used. */
+  packagePrice?: number;
   notes?: string;
   creators: CreatorInput[];
 }

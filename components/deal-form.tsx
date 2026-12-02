@@ -52,6 +52,7 @@ export function DealForm({ deal, onSaved }: Props) {
   const [pkgName, setPkgName] = useState(deal?.package ?? "");
   const [rows, setRows] = useState<Row[]>([]);
   const [items, setItems] = useState<number | "">(deal?.itemsReceived ?? "");
+  const [price, setPrice] = useState<number | "">(deal?.packagePrice ?? "");
   const [commission, setCommission] = useState<number | "">(deal?.commissionPct ?? DEFAULT_COMMISSION_PCT);
   const [notes, setNotes] = useState(deal?.notes ?? "");
   const [submitting, setSubmitting] = useState(false);
@@ -62,7 +63,11 @@ export function DealForm({ deal, onSaved }: Props) {
     api<Meta>("/api/meta")
       .then((m) => {
         setMeta(m);
-        setPkgName((cur) => cur || m.packages[0]?.package || "");
+        setPkgName((cur) => {
+          const name = cur || m.packages[0]?.package || "";
+          setPrice((p) => (p === "" ? (m.packages.find((x) => x.package === name)?.price ?? "") : p));
+          return name;
+        });
       })
       .catch((e: Error) => setLoadError(e.message));
   }
@@ -86,11 +91,11 @@ export function DealForm({ deal, onSaved }: Props) {
   const totals = useMemo(
     () =>
       computeTotals({
-        packagePrice: pkg?.price ?? 0,
+        packagePrice: Number(price) || 0,
         creators: rows.map((r) => ({ price: Number(r.price) || 0, delivery: Number(r.delivery) || 0 })),
         commissionPct: Number(commission) || 0,
       }),
-    [pkg, rows, commission],
+    [price, rows, commission],
   );
 
   /* ---------- validation ---------- */
@@ -100,6 +105,7 @@ export function DealForm({ deal, onSaved }: Props) {
   if (!isValidISODate(date)) errors.push("Pick a valid deal date.");
   if (!pkg) errors.push("Choose a package.");
   if (countError) errors.push(countError);
+  if (price === "" || Number(price) < 0) errors.push("Enter the deal price.");
   if (others.some((o) => !o.name.trim())) errors.push("Type a name for every “Other” creator.");
   const names = rows.map((r) => r.name.trim().toLowerCase()).filter(Boolean);
   if (new Set(names).size !== names.length) errors.push("The same creator is listed twice.");
@@ -123,6 +129,7 @@ export function DealForm({ deal, onSaved }: Props) {
     setBrand("");
     setDate(todayISO());
     setRows([]);
+    setPrice(pkg?.price ?? "");
     setItems("");
     setCommission(DEFAULT_COMMISSION_PCT);
     setNotes("");
@@ -140,6 +147,7 @@ export function DealForm({ deal, onSaved }: Props) {
       package: pkgName,
       itemsReceived: Number(items) || 0,
       commissionPct: Number(commission),
+      packagePrice: Number(price),
       notes: notes.trim(),
       creators: rows.map((r) => ({ name: r.name.trim(), price: Number(r.price) || 0, delivery: Number(r.delivery) || 0 })),
     };
@@ -191,7 +199,14 @@ export function DealForm({ deal, onSaved }: Props) {
 
           <div>
             <Label htmlFor="pkg">Package</Label>
-            <Select id="pkg" value={pkgName} onChange={(e) => setPkgName(e.target.value)}>
+            <Select
+              id="pkg"
+              value={pkgName}
+              onChange={(e) => {
+                setPkgName(e.target.value);
+                setPrice(meta.packages.find((p) => p.package === e.target.value)?.price ?? "");
+              }}
+            >
               {meta.packages.map((p) => (
                 <option key={p.package} value={p.package}>
                   {p.package}
@@ -205,8 +220,21 @@ export function DealForm({ deal, onSaved }: Props) {
                   <div className="text-xs text-muted-foreground">Creators</div>
                   <div className="font-semibold">{pkg.minCreators === pkg.maxCreators ? pkg.minCreators : `${pkg.minCreators}–${pkg.maxCreators}`}</div>
                 </div>
-                <div><div className="text-xs text-muted-foreground">Price</div><div className="font-semibold">{fmtMoney(pkg.price)}</div></div>
+                <div><div className="text-xs text-muted-foreground">List price</div><div className="font-semibold">{fmtMoney(pkg.price)}</div></div>
               </div>
+            )}
+          </div>
+
+          <div>
+            <Label>Deal price (EGP)</Label>
+            <Stepper value={price} step={100} onChange={setPrice} ariaLabel="Deal price" />
+            {pkg && price !== "" && Number(price) !== pkg.price && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Custom price · list price is {fmtMoney(pkg.price)}.{" "}
+                <button type="button" className="font-semibold text-primary hover:underline" onClick={() => setPrice(pkg.price)}>
+                  Reset
+                </button>
+              </p>
             )}
           </div>
         </Card>
